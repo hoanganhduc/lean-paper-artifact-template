@@ -1,0 +1,2 @@
+Artifact.paper_thm_1_1
+Artifact.paper_prop_1_2

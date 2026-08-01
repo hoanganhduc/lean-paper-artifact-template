@@ -1,0 +1,38 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build, kernel re-check, audits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Ladder steps 1+3: pinned build and kernel replay (leanchecker, bundled
+      # in 2026 toolchains; its no-arg default resolves to the Artifact module).
+      # NOTE: lean-action's `nanoda` input is NOT used here — at v1.5.0 its
+      # module detection greps lakefile.toml for a `[package]` table that no
+      # valid Lake TOML contains, so it fails deterministically. The
+      # independent-kernel step lives in nanoda.yml (manual, freeze-time).
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9 # v1.5.0
+        with:
+          build-args: '--iofail'
+          leanchecker: true
+
+      # Ladder step 2: axiom/sorry audit of every declaration in
+      # Artifact/Results.lean (allowlist: propext, Classical.choice, Quot.sound).
+      - name: Axiom audit
+        run: lake exe axiom_audit
+
+      # Paper↔code mapping check: every declaration named in decls.txt exists.
+      - name: Declaration index check
+        run: lake exe checkdecls decls.txt

@@ -1,0 +1,20 @@
+{
+  "upload_type": "software",
+  "title": "Lean formalization artifact for: <PAPER TITLE>",
+  "description": "Lean 4 formalization accompanying the paper <PAPER TITLE>. Statement index in Artifact/Results.lean; verification ladder (pinned build, axiom/sorry audit, kernel re-check, independent kernel) documented in the README.",
+  "creators": [
+    {
+      "name": "<FAMILY-NAME>, <GIVEN-NAMES>",
+      "orcid": "<ORCID>"
+    }
+  ],
+  "license": "Apache-2.0",
+  "related_identifiers": [
+    {
+      "relation": "isSupplementTo",
+      "identifier": "<PAPER-DOI>",
+      "scheme": "doi"
+    }
+  ],
+  "keywords": ["Lean 4", "formalization", "mathlib", "artifact"]
+}

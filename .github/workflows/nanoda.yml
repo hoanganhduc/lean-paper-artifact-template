@@ -1,0 +1,50 @@
+name: Independent kernel check (nanoda)
+
+# EXPERIMENTAL, manual-only: run once at submission freeze for the
+# independent-kernel rung of the verification ladder. Not part of per-commit
+# CI because lean-action v1.5.0's built-in nanoda step cannot detect module
+# names from lakefile.toml projects (its grep expects a `[package]` table).
+# This workflow inlines the same pipeline with the module name hardcoded.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  nanoda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build artifact and export proofs
+        run: |
+          lake exe cache get
+          lake build
+          git clone --depth 1 https://github.com/leanprover/lean4export _l4e
+          cp lean-toolchain _l4e/lean-toolchain
+          (cd _l4e && lake build)
+          lake env _l4e/.lake/build/bin/lean4export Artifact > export.out
+          wc -c export.out
+
+      - name: Build and run nanoda
+        run: |
+          git clone --branch debug https://github.com/ammkrn/nanoda_lib _nanoda
+          cat > _nanoda/config.json <<'EOF'
+          {
+            "export_file_path": "../export.out",
+            "num_threads": 4,
+            "permitted_axioms": ["propext", "Classical.choice", "Quot.sound", "Lean.trustCompiler"],
+            "unpermitted_axiom_hard_error": true,
+            "nat_extension": true,
+            "string_extension": true,
+            "pp_declars": [],
+            "pp_options": null,
+            "pp_to_stdout": false
+          }
+          EOF
+          cd _nanoda
+          cargo run --release -- config.json

@@ -1,0 +1,38 @@
+name = "artifact"
+defaultTargets = ["Artifact"]
+keywords = ["mathematics", "paper-artifact"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.32.2"
+
+# Uncomment (and pin a COMMIT SHA, not a toolchain tag) when the paper uses
+# HoangMathLib; then remove the mathlib require above and let it resolve
+# transitively, so the two can never disagree about the mathlib revision.
+# [[require]]
+# name = "hoangmathlib"
+# git = "https://github.com/hoanganhduc/HoangMathLib.git"
+# rev = "<commit-sha-or-paper-tag>"
+
+[[require]]
+name = "checkdecls"
+git = "https://github.com/PatrickMassot/checkdecls.git"
+# no rev here (matches the lock's inputRev): lake-manifest.json pins the commit
+
+[[lean_lib]]
+name = "Artifact"
+
+# Axiom/sorry audit gate: fails when any declaration in Artifact.Results
+# depends on an axiom outside {propext, Classical.choice, Quot.sound}
+# (a surviving `sorry` appears as sorryAx and therefore fails too).
+[[lean_exe]]
+name = "axiom_audit"
+root = "AxiomAudit"
+supportInterpreter = true
